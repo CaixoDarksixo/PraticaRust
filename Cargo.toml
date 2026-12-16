@@ -1,0 +1,11 @@
+[package]
+name = "solUi"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+color-eyre = "0.6.5"
+crossterm = "0.29.0"
+jiff = "1.1.1"
+ratatui = { git = "https://github.com/ratatui/ratatui.git" }
+ratatui-calendar = { git = "https://github.com/ratatui/ratatui.git" }

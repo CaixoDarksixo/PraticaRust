@@ -1,5 +1,4 @@
-#[allow(warnings)]
-
+#[allow(unused)]
 /*
  *
  * Próximos passos: Descobrir pq a proporção do gauge n está funcionando, aplicar corretamente a
@@ -7,97 +6,87 @@
  *
  * 
 */
-pub mod data;
+mod data;
+mod widget;
 use data::stat;
 
 use std::fmt;
+use std::io::{self, Read, Write};
 use color_eyre::Result;
-use crossterm::event;
+use crossterm::event::{self, Event, KeyCode, KeyEvent, KeyEventKind};
 use jiff::ZonedDateTime;
 use jiff::civil::{self, Date, date};
 use ratatui::DefaultTerminal;
 use ratatui::Frame;
 use ratatui::layout::{Constraint, Layout, Rect, Direction};
 use ratatui::style::{Style, Stylize, Color};
-use ratatui::widgets::{Block, Padding, BorderType, Borders, Paragraph, Gauge, LineGauge};
+use ratatui::widgets::{Widget, Block, Padding, BorderType, Borders, Paragraph, Gauge, LineGauge};
 use ratatui::widgets::calendar::{CalendarEventStore, Monthly};
+use ratatui::text::{Line, Text};
+use ratatui::buffer::Buffer;
+use ratatui::symbols::border;
 
-fn main() -> Result<()>{
-    color_eyre::install()?;
-    ratatui::run(|terminal| {
-        loop {
-            terminal.draw(render)?;
-            if event::read()?.is_key_press() {
-                break Ok(());
-            }
-        }
-    })
+fn main() -> io::Result<()> {
+    ratatui::run(|terminal| App::default().run(terminal))
 }
 
-fn render(frame: &mut Frame) {
+#[derive(Debug, Default)]
+pub struct App {
+    stats: (stat, stat),
+    exit: bool,
+}
 
-    let mut stats: (stat, stat) = (
+impl App{
+   
+    pub fn start (&mut self){
+        self.stats = (
         stat::new("Programar",Color::Blue), 
         stat::new("Arte", Color::Green));
+    }
 
-    let vertical = Layout::default()
-        .direction(Direction::Vertical)
-        .margin(0)
-        .constraints(vec![
-            Constraint::Percentage(34),
-            Constraint::Percentage(66)
-        ]).split(frame.area());
+    pub fn run (&mut self, terminal: &mut DefaultTerminal) -> io::Result<()> {
+        self.start();
 
-    let horizontal = Layout::default()
-        .direction(Direction::Horizontal)
-        .margin(0)
-        .constraints(vec![
-            Constraint::Percentage(50),
-            Constraint::Percentage(50)
-        ]).split(vertical[0]);
+        while !self.exit {
+            terminal.draw(|frame| self.draw(frame))?;
+            self.handle_events()?;
+        }
+        Ok(())
+    }
 
-    frame.render_widget(
-        Paragraph::new("0")
-        .block(Block::new().bold().fg(Color::Blue).borders(Borders::ALL)),
-        horizontal[0]
-    );
+    fn draw(&self, frame: &mut Frame) {
+        frame.render_widget(self, frame.area()); 
+    }
 
-    frame.render_widget(
-        Paragraph::new("1")
-        .block(Block::new().bold().fg(Color::Green).borders(Borders::ALL)),
-        vertical[1]
-    );
     
-    render_calendar(frame, &horizontal[1]);
-    render_stat(frame, &vertical[1], &stats.0);
+    fn handle_events(&mut self) -> io::Result<()> {
+        match event::read()? {
+            Event::Key(key_event) if key_event.kind == KeyEventKind::Press => {
+                self.handle_key_event(key_event)
+            }
+            _ => {}
+        };
+        Ok(())
+    }
 
-}
+    fn handle_key_event(&mut self, key_event: KeyEvent) {
+        match key_event.code {
+            KeyCode::Char('q') => self.exit(),
+            KeyCode::Left => self.decrement_xp(),
+            KeyCode::Right => self.increment_xp(),
+            _ => {}
+        }
+    }
 
+    fn decrement_xp(&mut self){
+        self.stats.0.xp -= 15;
+    }
 
-fn render_calendar(frame: &mut Frame, space: &Rect) {
-    let today = ZonedDateTime::now().date();
-    let calendar = Monthly::new
-        (
-        today,
-        CalendarEventStore::today(Style::new().white().bold().italic())
-        )
-        .show_month_header(Style::new().bold().fg(Color::White))
-        .show_weekdays_header(Style::new().italic())
-        .block(Block::bordered()
-            .title("Tempo")
-            .fg(Color::LightBlue)
-            .bg(Color::Rgb(0,0,25))
-            .padding(Padding::new(10,0,0,0))
-            .border_type(BorderType::Rounded)
-            );
+    fn increment_xp(&mut self){
+        self.stats.0.xp += 15;
+    }
 
-    frame.render_widget(
-        &calendar,
-        *space
-    );
-}
-
-fn render_stat(frame: &mut Frame, area: &Rect, stat: &stat){
-    let line_gauge = stat.get_line_gauge();
-    frame.render_widget(line_gauge, *area);
+    fn exit(&mut self) {
+        self.exit = true;
+    }
 }

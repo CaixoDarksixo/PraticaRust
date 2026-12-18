@@ -1,3 +1,5 @@
+#[allow(unused)]
+
 use jiff::civil::Date;
 use ratatui::style::{Style, Color};
 use ratatui::widgets::LineGauge;
@@ -9,12 +11,13 @@ pub struct event {
     desc: String,
 }
 
+#[derive(Debug, Default)]
 pub struct stat {
-    nome: String,
-    level: i32,
-    xp: i32,
-    max_xp: i32,
-    color: Color,
+    pub nome: String,
+    pub level: i32,
+    pub xp: i32,
+    pub max_xp: i32,
+    pub color: Color,
 }
 
 impl stat {

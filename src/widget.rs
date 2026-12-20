@@ -1,7 +1,7 @@
 #[allow(unused)]
 
 use crate::App;
-use crate::stat;
+use crate::Stat;
 
 use std::fmt;
 use std::io::{self, Read, Write};
@@ -11,7 +11,7 @@ use jiff::ZonedDateTime;
 use jiff::civil::{self, Date, date};
 use ratatui::DefaultTerminal;
 use ratatui::Frame;
-use ratatui::layout::{Constraint, Layout, Rect, Direction};
+use ratatui::layout::{Constraint, Layout, Rect, Direction, Spacing};
 use ratatui::style::{Style, Stylize, Color};
 use ratatui::widgets::{Widget, Block, Padding, BorderType, Borders, Paragraph, Gauge, LineGauge};
 use ratatui::widgets::calendar::{CalendarEventStore, Monthly};
@@ -21,33 +21,35 @@ use ratatui::symbols::border;
 
 impl Widget for &App {
     fn render(self, area: Rect, buf: &mut Buffer) {
-        let vertical = Layout::default()
+        let outer_layout = Layout::default()
             .direction(Direction::Vertical)
-            .margin(0)
             .constraints(vec![
-                Constraint::Percentage(34),
-                Constraint::Percentage(66)
-            ]).split(area);
+                Constraint::Percentage(33),
+                Constraint::Percentage(67),
+            ])
+            .split(area);
 
-        let horizontal = Layout::default()
+        let inner_layout = Layout::default()
             .direction(Direction::Horizontal)
-            .margin(0)
             .constraints(vec![
                 Constraint::Percentage(50),
                 Constraint::Percentage(50)
-            ]).split(vertical[0]);
+            ])
+            .split(outer_layout[0]);
 
-        let p1 = Paragraph::new("0")
-            .block(Block::new().bold().fg(Color::Blue).borders(Borders::ALL))
-            .render(horizontal[0], buf);
+        render_calendar(inner_layout[0] ,buf);
 
-        let p2 = Paragraph::new("1")
-            .block(Block::new().bold().fg(Color::Green).borders(Borders::ALL))
-            .render(vertical[1], buf);
+        let inner_list = Layout::default()
+            .direction(Direction::Vertical)
+            .constraints(vec![
+                Constraint::Length(3);
+                self.stats.len()    
+            ])
+            .split(outer_layout[1]);
         
-        render_calendar(horizontal[1], buf);
-        render_stat(vertical[1], buf, &self.stats.0);
-         
+        render_stat(inner_list[0], buf, &self.stats[1]);
+        render_stat(inner_list[1], buf, &self.stats[0]);
+                
     }
 }
 
@@ -64,12 +66,12 @@ fn render_calendar(area: Rect, buf: &mut Buffer) {
             .title("Tempo")
             .fg(Color::LightBlue)
             .bg(Color::Rgb(0,0,25))
-            .padding(Padding::new(10,0,0,0))
+            .padding(Padding::new(0,0,0,0))
             .border_type(BorderType::Rounded)
             )
         .render(area, buf);
 }
 
-fn render_stat(area: Rect, buf: &mut Buffer, stat: &stat){
+fn render_stat(area: Rect, buf: &mut Buffer, stat: &Stat){
     let line_gauge = stat.get_line_gauge().render(area, buf);
 }

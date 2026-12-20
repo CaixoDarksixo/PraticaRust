@@ -8,7 +8,7 @@
 */
 mod data;
 mod widget;
-use data::stat;
+use data::Stat;
 
 use std::fmt;
 use std::io::{self, Read, Write};
@@ -32,16 +32,15 @@ fn main() -> io::Result<()> {
 
 #[derive(Debug, Default)]
 pub struct App {
-    stats: (stat, stat),
+    stats: [Stat; 2],
     exit: bool,
 }
 
-impl App{
-   
+impl App {
+
     pub fn start (&mut self){
-        self.stats = (
-        stat::new("Programar",Color::Blue), 
-        stat::new("Arte", Color::Green));
+        self.stats[0] = Stat::new("Programar",Color::Rgb(85,104,167)); 
+        self.stats[1] = Stat::new("Arte", Color::Rgb(40,200,70));
     }
 
     pub fn run (&mut self, terminal: &mut DefaultTerminal) -> io::Result<()> {
@@ -79,11 +78,11 @@ impl App{
     }
 
     fn decrement_xp(&mut self){
-        self.stats.0.xp -= 15;
+        self.stats[0].xp -= 15;
     }
 
     fn increment_xp(&mut self){
-        self.stats.0.xp += 15;
+        self.stats[0].xp += 15;
     }
 
     fn exit(&mut self) {

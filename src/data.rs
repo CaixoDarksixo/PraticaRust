@@ -49,17 +49,18 @@ impl Stat {
         let ratio = f64::from(self.xp) / f64::from(self.max_xp);
 
         let line_gauge = LineGauge::default()
-            .filled_style(Style::new().green().bg(self.color).fg(self.color))
-            .unfilled_style(Style::new().black().on_black())
+            .filled_style(Style::new().fg(self.color))
+            .unfilled_style(Style::new().fg(Color::Rgb(40,40,40)))
             .ratio(ratio)
-            .filled_symbol("$")
-            .unfilled_symbol(symbols::line::DOUBLE_HORIZONTAL)
             .block(Block::bordered()
                 .title(" ".to_owned() + &self.nome.clone() + " {"+ &self.level.to_string() + "} ")
                 .fg(self.color)
                 .bg(Color::Black)
                 .border_type(BorderType::Rounded)
-                );
+                )
+            .filled_symbol("◆")
+            .unfilled_symbol("◇");
+
         line_gauge
     }
 }

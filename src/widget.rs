@@ -32,16 +32,16 @@ impl Widget for &App {
         let outer_layout = Layout::default()
             .direction(Direction::Vertical)
             .constraints(vec![
-                Constraint::Percentage(30),
-                Constraint::Percentage(70),
+                Constraint::Max(14),
+                Constraint::Fill(1),
             ])
             .split(area);
 
         let inner_layout = Layout::default()
             .direction(Direction::Horizontal)
             .constraints(vec![
-                Constraint::Percentage(50),
-                Constraint::Percentage(50)
+                Constraint::Max(52),
+                Constraint::Fill(1)
             ])
             .split(outer_layout[0]);
 
@@ -87,18 +87,24 @@ fn render_stat(area: Rect, buf: &mut Buffer, stat: &Stat) {
 
 fn render_canvas(area: Rect, buf: &mut Buffer) {
    let art = Paragraph::new(
-"      ▒ ░   ▓▒░    ░
-    ░▓▒░░░░▒▓▓░░░░▒▓  ░ ░
-░░   ▒▓▓▒▒▓▓▓▓▓▒▒▓▓▒   ░
-    ░▒▒▓▓███▀▀██▓▓▒░░
- ░ ▒░▓▓███▀▀ █████▓▓░▒ ░
-▒░▒░▓▓▓██▀  ▀▀▀▀██▓▓▓░▒░▒ João Pedro Nossol
- ░ ▒░▓▓█████▀  ███▓▓░▒ ░
-    ░░▒▓▓██▄▄███▓▓▒░░
-░░   ░▓▓▒▒▓▓▓▓▓▒▒▓▓▒ ░ ░
-     ▓▒▒░░░▓▓▒░░░▒▒▓    ░
+"        ▒ ░   ▓▒░    ░
+     ░▓▒░░░░▒▓▓░░░░▒▓  ░ ░
+ ░░   ▒▓▓▒▒▓▓▓▓▓▒▒▓▓▒   ░
+     ░▒▒▓▓███████▓▓▒░░      ▓██           █ █ █
+  ░ ▒░▓▓██▀▀▓█▓▀▀██▓▓░▒ ░   █ ▒ ▓██▓ █    █ █ █
+ ▒░▒░▓▓▓██▓▓▓█▓▓▓██▓▓▓░▒░▒   █  █  █ █    █ █ █
+  ░ ▒░▓▓███▓▓▓▓▓███▓▓░▒ ░   ▒ █ █  █ █    ▓ ▓ █
+     ░░▒▓▓███▄███▓▓▒░░      ██▓ ▓██▓ ▓███ ▒▓▒ █
+ ░░   ░▓▓▒▒▓▓▓▓▓▒▒▓▓▒ ░ ░
+      ▓▒▒░░░▓▓▒░░░▒▒▓    ░
    ░░   ░  ░░▓░    ░░")
     .style(Color::Rgb(255,194,34))
-    .bg(Color::Rgb(0,0,0))    
+    .bg(Color::Rgb(79,99,170))
+    .block(Block::bordered()
+            .title("SolUI")
+            .fg(Color::Rgb(255,194,34))
+            .padding(Padding::new(0,0,0,0))
+            .border_type(BorderType::Double)
+            ) 
     .render(area, buf);
 }

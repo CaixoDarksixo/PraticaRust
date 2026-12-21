@@ -2,6 +2,7 @@
 
 use crate::App;
 use crate::Stat;
+use crate::stats;
 
 use std::fmt;
 use std::io::{self, Read, Write};
@@ -47,17 +48,8 @@ impl Widget for &App {
 
         render_calendar(inner_layout[1] ,buf);
 
-        let inner_list = Layout::default()
-            .direction(Direction::Vertical)
-            .constraints(vec![
-                Constraint::Length(3);
-                self.stats.len()    
-            ])
-            .split(outer_layout[1]);
-        
-        render_stat(inner_list[0], buf, &self.stats[1]);
-        render_stat(inner_list[1], buf, &self.stats[0]);
-        
+        stats::render_stats_list(outer_layout[1], buf, &self.stats); 
+
         render_canvas(inner_layout[0], buf);
     }
 }
@@ -79,10 +71,6 @@ fn render_calendar(area: Rect, buf: &mut Buffer) {
             .border_type(BorderType::Rounded)
             )
         .render(area, buf);
-}
-
-fn render_stat(area: Rect, buf: &mut Buffer, stat: &Stat) {
-    let line_gauge = stat.get_line_gauge().render(area, buf);
 }
 
 fn render_canvas(area: Rect, buf: &mut Buffer) {

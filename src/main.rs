@@ -1,13 +1,14 @@
 #[allow(unused)]
 /*
  *
- * Próximos passos: Descobrir pq a proporção do gauge n está funcionando, aplicar corretamente a
- * cor e então aprender melhor a fazer layout
- *
+ * Próximos passos: Resolver o enigma de como lidar com a troca de paǵinas, basicamente, o real
+ * desafio é a modificação de uma variável do struct app, já que variáveis globais não são uma
+ * opção
  * 
 */
 mod data;
 mod widget;
+mod stats;
 use data::Stat;
 
 use std::fmt;
@@ -32,15 +33,24 @@ fn main() -> io::Result<()> {
 
 #[derive(Debug, Default)]
 pub struct App {
-    stats: [Stat; 2],
-    exit: bool,
+    pub stats: [Stat; 10],
+    pub exit: bool,
 }
 
 impl App {
 
     pub fn start (&mut self){
-        self.stats[0] = Stat::new("Programar",Color::Rgb(85,104,167)); 
-        self.stats[1] = Stat::new("Arte", Color::Rgb(40,200,70));
+        self.stats[0] = Stat::new("Programação",Color::Rgb(85,104,167)); 
+        self.stats[1] = Stat::new("Desenho", Color::Rgb(90,150,70));
+        self.stats[2] = Stat::new("Jardinagem", Color::Rgb(40,200,70));
+        self.stats[3] = Stat::new("Leitura", Color::Rgb(200,180,70));
+        self.stats[4] = Stat::new("Pintura", Color::Rgb(40,100,200));
+        self.stats[5] = Stat::new("Programação",Color::Rgb(85,104,167)); 
+        self.stats[6] = Stat::new("Desenho", Color::Rgb(90,150,70));
+        self.stats[7] = Stat::new("Jardinagem", Color::Rgb(40,200,70));
+        self.stats[8] = Stat::new("Leitura", Color::Rgb(200,180,70));
+        self.stats[9] = Stat::new("Pintura", Color::Rgb(40,100,200));
+
     }
 
     pub fn run (&mut self, terminal: &mut DefaultTerminal) -> io::Result<()> {
@@ -73,6 +83,8 @@ impl App {
             KeyCode::Char('q') => self.exit(),
             KeyCode::Left => self.decrement_xp(),
             KeyCode::Right => self.increment_xp(),
+            KeyCode::Up => stats::page_up(),
+            KeyCode::Down => stats::page_down(),
             _ => {}
         }
     }

@@ -3,8 +3,12 @@
  *
  * Próximos passos: Resolver o enigma de como lidar com a troca de paǵinas, basicamente, o real
  * desafio é a modificação de uma variável do struct app, já que variáveis globais não são uma
- * opção
- * 
+ * opção 
+ *
+ * Adendo: Resumi o problema a ownership, a função que chama o método (que edita os valor da 
+ * página) n tem permissão para editar, temos que pensar numa solução para isso.
+ *
+ * (note o uso inconsciente do plural, Peter Sloterdijk gênio)  
 */
 mod data;
 mod widget;
@@ -34,6 +38,7 @@ fn main() -> io::Result<()> {
 #[derive(Debug, Default)]
 pub struct App {
     pub stats: [Stat; 10],
+    pub page: usize,
     pub exit: bool,
 }
 
@@ -51,6 +56,7 @@ impl App {
         self.stats[8] = Stat::new("Leitura", Color::Rgb(200,180,70));
         self.stats[9] = Stat::new("Pintura", Color::Rgb(40,100,200));
 
+        self.page = 0;
     }
 
     pub fn run (&mut self, terminal: &mut DefaultTerminal) -> io::Result<()> {
@@ -83,8 +89,8 @@ impl App {
             KeyCode::Char('q') => self.exit(),
             KeyCode::Left => self.decrement_xp(),
             KeyCode::Right => self.increment_xp(),
-            KeyCode::Up => stats::page_up(),
-            KeyCode::Down => stats::page_down(),
+            KeyCode::Up => self.page_up(),
+            KeyCode::Down => self.page_down(),
             _ => {}
         }
     }

@@ -48,7 +48,7 @@ impl Widget for &App {
 
         render_calendar(inner_layout[1] ,buf);
 
-        stats::render_stats_list(outer_layout[1], buf, &self.stats); 
+        self.render_stats_list(outer_layout[1], buf, &self.stats); 
 
         render_canvas(inner_layout[0], buf);
     }
